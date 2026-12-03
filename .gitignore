@@ -5,3 +5,11 @@ lib
 tests/
 .envrc
 __pycache__
+.venv
+venv
+.venv/
+venv/	
+.idea
+.idea/
+.env
+requirements.txt
