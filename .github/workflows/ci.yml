@@ -5,9 +5,9 @@ name: Python application
 
 on:
   push:
-    branches: [ "master", "QA" ]
+    branches: [ "fix/1-ERROR_Entering_a_unknown_email_crashes_the_app" ]
   pull_request:
-    branches: [ "master", "QA" ]
+    branches: [ "fix/1-ERROR_Entering_a_unknown_email_crashes_the_app" ]
 
 permissions:
   contents: read
