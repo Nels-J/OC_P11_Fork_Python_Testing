@@ -74,7 +74,9 @@ def book(competition, club):
 
 @app.route("/purchasePlaces", methods=["POST"])
 def purchase_places():
-    competition = next(c for c in competitions if c["name"] == request.form["competition"])
+    competition = next(
+        c for c in competitions if c["name"] == request.form["competition"]
+    )
     club = next(c for c in clubs if c["name"] == request.form["club"])
     places_required = int(request.form["places"])
     competition["numberOfPlaces"] = int(competition["numberOfPlaces"]) - places_required
