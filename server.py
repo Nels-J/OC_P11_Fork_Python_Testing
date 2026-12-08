@@ -1,88 +1,92 @@
 import json
 
-from flask import Flask, render_template, request, redirect, flash, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 
 def loadClubs():
-    with open('clubs.json') as c:
-        listOfClubs = json.load(c)['clubs']
+    with open("clubs.json") as c:
+        listOfClubs = json.load(c)["clubs"]
         return listOfClubs
 
 
 def loadCompetitions():
-    with open('competitions.json') as comps:
-        listOfCompetitions = json.load(comps)['competitions']
+    with open("competitions.json") as comps:
+        listOfCompetitions = json.load(comps)["competitions"]
         return listOfCompetitions
 
 
 app = Flask(__name__)
-app.secret_key = 'something_special'
+app.secret_key = "something_special"
 
 competitions = loadCompetitions()
 clubs = loadClubs()
 
 
-@app.route('/')
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-@app.route('/showSummary', methods=['POST'])
+@app.route("/showSummary", methods=["POST"])
 def show_summary():
     """
-        This function handles the submission of the email form on the index page.
-        It retrieves the email from the form, searches for the corresponding club in the clubs list,
-        and renders the welcome page with the club and competitions if found.
-        If the email is not found, it flashes an error message and returns the index page with a 400 status code.
+    This function handles the submission of the email form on the index page.
+    It retrieves the email from the form, searches for the corresponding club in the clubs list,
+    and renders the welcome page with the club and competitions if found.
+    If the email is not found, it flashes an error message and returns the index page with a 400 status code.
 
-        :return:
-            Render the welcome page with club & competitions if found,
-            otherwise render the index page with an error message.
+    :return:
+        Render the welcome page with club & competitions if found,
+        otherwise render the index page with an error message.
     """
 
     # QA - Cleaning the input from leading/trailing whitespace
-    email = request.form['email'].strip()
+    email = request.form["email"].strip()
 
     # QA - In case frontend validation is bypassed, check for empty email and handle error gracefully
     if email == "":
         flash("Empty email not allowed. Please enter a valid email.", "error")
 
-        return render_template('index.html'), 400  # 400 - Bad Request
+        return render_template("index.html"), 400  # 400 - Bad Request
 
     # QA - Using next() with a default value to avoid IndexError if no club is found
-    club = next((club for club in clubs if club['email'] == email), None)
+    club = next((club for club in clubs if club["email"] == email), None)
     if club is None:
         flash("No club found with the provided email. Please try again.", "error")
 
-        return render_template('index.html'), 404  # 404 - Resource Not Found
+        return render_template("index.html"), 404  # 404 - Resource Not Found
 
-    return render_template('welcome.html', club=club, competitions=competitions)
+    return render_template("welcome.html", club=club, competitions=competitions)
 
 
-@app.route('/book/<competition>/<club>')
+@app.route("/book/<competition>/<club>")
 def book(competition, club):
-    foundClub = [c for c in clubs if c['name'] == club][0]
-    foundCompetition = [c for c in competitions if c['name'] == competition][0]
+    foundClub = [c for c in clubs if c["name"] == club][0]
+    foundCompetition = [c for c in competitions if c["name"] == competition][0]
     if foundClub and foundCompetition:
-        return render_template('booking.html', club=foundClub, competition=foundCompetition)
+        return render_template(
+            "booking.html", club=foundClub, competition=foundCompetition
+        )
     else:
         flash("Something went wrong-please try again")
-        return render_template('welcome.html', club=club, competitions=competitions)
+        return render_template("welcome.html", club=club, competitions=competitions)
 
 
-@app.route('/purchasePlaces', methods=['POST'])
+@app.route("/purchasePlaces", methods=["POST"])
 def purchasePlaces():
-    competition = [c for c in competitions if c['name'] == request.form['competition']][0]
-    club = [c for c in clubs if c['name'] == request.form['club']][0]
-    placesRequired = int(request.form['places'])
-    competition['numberOfPlaces'] = int(competition['numberOfPlaces']) - placesRequired
-    flash('Great-booking complete!')
-    return render_template('welcome.html', club=club, competitions=competitions)
+    competition = [c for c in competitions if c["name"] == request.form["competition"]][
+        0
+    ]
+    club = [c for c in clubs if c["name"] == request.form["club"]][0]
+    placesRequired = int(request.form["places"])
+    competition["numberOfPlaces"] = int(competition["numberOfPlaces"]) - placesRequired
+    flash("Great-booking complete!")
+    return render_template("welcome.html", club=club, competitions=competitions)
 
 
 # TODO: Add route for points display
 
 
-@app.route('/logout')
+@app.route("/logout")
 def logout():
-    return redirect(url_for('index'))
+    return redirect(url_for("index"))

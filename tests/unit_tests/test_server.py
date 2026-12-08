@@ -10,7 +10,7 @@ def client(monkeypatch):
         "clubs",
         [
             {"name": "Test Club", "email": "test@example.com", "points": "10"},
-            {"name": "Another Club", "email": "another@example.com", "points": "20"}
+            {"name": "Another Club", "email": "another@example.com", "points": "20"},
         ],
     )
     monkeypatch.setattr(
@@ -18,8 +18,12 @@ def client(monkeypatch):
         "competitions",
         [
             {"name": "Test Competition", "date": "2026-01-01", "numberOfPlaces": "5"},
-            {"name": "Another Competition", "date": "2026-02-01", "numberOfPlaces": "10"},
-            {"name": "Past Competition", "date": "2020-01-01", "numberOfPlaces": "5"}
+            {
+                "name": "Another Competition",
+                "date": "2026-02-01",
+                "numberOfPlaces": "10",
+            },
+            {"name": "Past Competition", "date": "2020-01-01", "numberOfPlaces": "5"},
         ],
     )
 
