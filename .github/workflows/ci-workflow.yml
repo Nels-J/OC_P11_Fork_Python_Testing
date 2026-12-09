@@ -20,7 +20,7 @@ jobs:
   # Run tests and code quality checks
   quality:
     # Use the latest Ubuntu runner
-    name: Tests and code quality
+    name: Tests and code quality  # Name to set under "Require status checks to pass" in branch protection rules
     runs-on: ubuntu-latest
 
     steps:
