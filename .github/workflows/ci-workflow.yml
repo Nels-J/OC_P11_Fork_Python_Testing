@@ -1,0 +1,54 @@
+name: CI workflow
+
+on:
+  # Trigger CI on all PR and for all branches (no branches are specified)
+  pull_request:
+  # Give the ability to manually trigger the workflow from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  # Avoid unnecessary write permissions to the repository contents
+  contents: read
+
+concurrency:
+  # Group concurrency by workflow and PR number (or branch name for manual runs)
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Avoid unnecessary duplicate runs by canceling in-progress runs for the same workflow and branch
+  cancel-in-progress: true
+
+jobs:
+  # Run tests and code quality checks
+  quality:
+    # Use the latest Ubuntu runner
+    name: Tests and code quality  # Name to set under "Require status checks to pass" in branch protection rules
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout the repository to access the code
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Install and set up uv & Python
+      - name: Install the latest version of uv & Python
+        # For reference: https://github.com/astral-sh/setup-uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Specify the Python version to use for the workflow
+          python-version: "3.14"
+          # Enable caching of dependencies to speed up subsequent runs
+          # For reference: https://github.com/astral-sh/setup-uv/blob/main/docs/caching.md
+          enable-cache: true
+
+      # Install dependencies and check if the lockfile is up to date with pyproject.toml
+      - name: Install dependencies
+        run: uv sync --locked
+
+      # Run code formatting, linting, and tests
+      - name: Check formatting
+        run: uv run ruff format --check .  # Check if the code is formatted according to ruff's rules
+
+      - name: Check linting
+        run: uv run ruff check .  # Check for linting issues in the codebase using ruff
+
+      - name: Run tests
+        run: uv run pytest -v  # Run tests using pytest with verbose output
